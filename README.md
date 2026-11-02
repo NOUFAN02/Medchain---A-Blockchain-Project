@@ -266,9 +266,23 @@ Revocation is a server-and-blockchain access-control change, not evidence that p
 | Address | [`0x1e00fd0Aa083f1f0B2ED78a0f2abBBB33EdA987d`](https://sepolia.etherscan.io/address/0x1e00fd0Aa083f1f0B2ED78a0f2abBBB33EdA987d) |
 | Solidity source | `health-dapp/contracts/MedChain.sol` |
 
-## UI Screenshot
+## UI Screenshots
 
-![MedChain DApp dashboard](health-dapp/screenshots/dashboard.png)
+### Hospital departments
+
+![Hospital departments landing page](health-dapp/screenshots/hms-departments.png)
+
+### Patient wallet portal
+
+![Patient wallet portal and designation selection](health-dapp/screenshots/patient-portal.png)
+
+### Patient dashboard
+
+![Connected patient dashboard](health-dapp/screenshots/patient-dashboard.png)
+
+### Patient registration
+
+![Hospital patient registration and reception](health-dapp/screenshots/patient-registration.png)
 
 ## Prerequisites
 

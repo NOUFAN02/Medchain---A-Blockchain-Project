@@ -31,7 +31,21 @@ https://sepolia.etherscan.io/address/0x1e00fd0Aa083f1f0B2ED78a0f2abBBB33EdA987d
 
 ## Screenshots
 
-![MedChain wallet portal](screenshots/dashboard.png)
+### Hospital departments
+
+![Hospital departments landing page](screenshots/hms-departments.png)
+
+### Patient wallet portal
+
+![Patient wallet portal and designation selection](screenshots/patient-portal.png)
+
+### Patient dashboard
+
+![Connected patient dashboard](screenshots/patient-dashboard.png)
+
+### Patient registration
+
+![Hospital patient registration and reception](screenshots/patient-registration.png)
 
 ## Requirements
 
