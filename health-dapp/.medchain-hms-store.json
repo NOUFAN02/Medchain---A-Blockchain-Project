@@ -1,0 +1,456 @@
+{
+  "doctorAccounts": {
+    "dr mohanlal": {
+      "username": "Dr Mohanlal",
+      "name": "Dr Mohanlal",
+      "wallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "specialty": "Cardiology",
+      "hospital": "Mount Hospital",
+      "salt": "8aad23b0a36ee2aa43f956d958fbd567",
+      "hash": "d294668a18a791babaaae35cd0e804408bab139d6878976e5842a603f0b07e3b767db16849979875d2a525744c279b90d2698a01bf804e217580ddc8d57b162e"
+    }
+  },
+  "patients": {
+    "MRN-11543884": {
+      "mrn": "MRN-11543884",
+      "fullName": "Abdul kalam",
+      "age": "22",
+      "place": "Idukki",
+      "sex": "Male",
+      "phone": "1234567890",
+      "insurance": "No",
+      "wallet": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "assignedDoctorName": "Dr Mohanlal",
+      "assignedDoctorWallet": "0x3f3Ce4f1d058aAeB74EFe7fc1326E6aA1F3059a1",
+      "hospitalAddress": "0x0b431a0e7bc58dfb0c89987dd2ff448e47311970",
+      "createdAt": "2026-11-02T09:25:43.887Z",
+      "approved": false,
+      "updatedAt": "2026-11-02T10:48:08.028Z",
+      "connectionExpiresAt": null
+    }
+  },
+  "orders": {
+    "LAB-9CCEA27B": {
+      "id": "LAB-9CCEA27B",
+      "type": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "Complete Blood Count (CBC)",
+        "X-ray chest"
+      ],
+      "status": "Completed",
+      "result": "Pending result",
+      "createdAt": "2026-11-02T10:00:12.765Z",
+      "approved": false,
+      "updatedAt": "2026-11-02T10:30:43.733Z",
+      "resultFile": {
+        "fileName": "medchain-lab-test.txt",
+        "contentType": "application/octet-stream",
+        "size": 25,
+        "storageName": "LAB-9CCEA27B-bdd09dcf-09b5-4703-9a39-1280bf470a47-medchain-lab-test.txt",
+        "url": "/api/hms/orders/LAB-9CCEA27B/result-file"
+      }
+    },
+    "RX-D4A6C0D7": {
+      "id": "RX-D4A6C0D7",
+      "type": "pharmacy",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "Paracetamol 500 mg",
+        "Amoxicillin 500 mg",
+        "Ibuprofen 400 mg"
+      ],
+      "status": "Completed",
+      "result": "",
+      "createdAt": "2026-11-02T10:00:22.250Z",
+      "approved": false,
+      "updatedAt": "2026-11-02T10:11:03.126Z"
+    },
+    "RX-440958F9": {
+      "id": "RX-440958F9",
+      "type": "pharmacy",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "Paracetamol 500 mg",
+        "Amoxicillin 500 mg"
+      ],
+      "status": "Sent",
+      "result": "",
+      "createdAt": "2026-11-02T10:20:52.935Z",
+      "approved": false
+    },
+    "LAB-24234CF3": {
+      "id": "LAB-24234CF3",
+      "type": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "X-ray chest"
+      ],
+      "status": "Completed",
+      "result": "",
+      "createdAt": "2026-11-02T10:20:59.190Z",
+      "approved": false,
+      "updatedAt": "2026-11-02T10:26:10.842Z"
+    },
+    "LAB-AA36CA03": {
+      "id": "LAB-AA36CA03",
+      "type": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "X-ray chest"
+      ],
+      "status": "Completed",
+      "result": "Pending result",
+      "createdAt": "2026-11-02T10:27:14.308Z",
+      "approved": false,
+      "updatedAt": "2026-11-02T10:27:23.504Z"
+    },
+    "LAB-B0D18BED": {
+      "id": "LAB-B0D18BED",
+      "type": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "X-ray chest"
+      ],
+      "status": "Completed",
+      "result": "",
+      "createdAt": "2026-11-02T10:27:58.756Z",
+      "approved": false,
+      "updatedAt": "2026-11-02T10:28:56.905Z"
+    },
+    "LAB-3C1F16C5": {
+      "id": "LAB-3C1F16C5",
+      "type": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "X-ray chest"
+      ],
+      "status": "Sent",
+      "result": "",
+      "createdAt": "2026-11-02T10:33:43.444Z",
+      "approved": false
+    },
+    "LAB-B89C0ABE": {
+      "id": "LAB-B89C0ABE",
+      "type": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "patientMrn": "MRN-11543884",
+      "patientName": "Abdul kalam",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "items": [
+        "X-ray chest"
+      ],
+      "status": "Completed",
+      "result": "Pending result",
+      "createdAt": "2026-11-02T10:35:28.128Z",
+      "approved": false,
+      "resultFile": {
+        "fileName": "xray.jpg",
+        "contentType": "image/jpeg",
+        "size": 66280,
+        "storageName": "LAB-B89C0ABE-f5716b57-3af2-4863-9ac0-af2ab683b0a7-xray.jpg",
+        "url": "/api/hms/orders/LAB-B89C0ABE/result-file"
+      },
+      "updatedAt": "2026-11-02T10:35:43.716Z"
+    }
+  },
+  "patientCopies": {
+    "ffdd1d12-3577-4dec-a191-3b2d7cf5eedb": {
+      "id": "ffdd1d12-3577-4dec-a191-3b2d7cf5eedb",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Lab tests LAB-9CCEA27B",
+      "details": "Complete Blood Count (CBC), X-ray chest",
+      "source": "lab",
+      "sourceId": "LAB-9CCEA27B",
+      "status": "Rejected",
+      "createdAt": "2026-11-02T10:00:12.771Z",
+      "updatedAt": "2026-11-02T10:12:37.778Z"
+    },
+    "ba055b17-3ef1-4536-9506-ed51c624187e": {
+      "id": "ba055b17-3ef1-4536-9506-ed51c624187e",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Prescription RX-D4A6C0D7",
+      "details": "Paracetamol 500 mg, Amoxicillin 500 mg, Ibuprofen 400 mg",
+      "source": "pharmacy",
+      "sourceId": "RX-D4A6C0D7",
+      "status": "Rejected",
+      "createdAt": "2026-11-02T10:00:22.256Z",
+      "updatedAt": "2026-11-02T10:12:39.738Z"
+    },
+    "d0c6ba1d-bff1-4135-9c82-bbf18e757027": {
+      "id": "d0c6ba1d-bff1-4135-9c82-bbf18e757027",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Pharmacy copy RX-D4A6C0D7",
+      "details": "Paracetamol 500 mg, Amoxicillin 500 mg, Ibuprofen 400 mg",
+      "source": "pharmacy",
+      "sourceId": "RX-D4A6C0D7",
+      "status": "Rejected",
+      "createdAt": "2026-11-02T10:11:03.136Z",
+      "updatedAt": "2026-11-02T10:17:00.667Z"
+    },
+    "298795fb-4d7f-42dd-a6a5-01740cd901c5": {
+      "id": "298795fb-4d7f-42dd-a6a5-01740cd901c5",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Laboratory result LAB-9CCEA27B",
+      "details": "Pending result",
+      "source": "lab",
+      "sourceId": "LAB-9CCEA27B",
+      "status": "Rejected",
+      "createdAt": "2026-11-02T10:11:28.254Z",
+      "updatedAt": "2026-11-02T10:17:02.552Z"
+    },
+    "8ce5b573-5376-4419-8e2e-f90b506e7657": {
+      "id": "8ce5b573-5376-4419-8e2e-f90b506e7657",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Prescription RX-440958F9",
+      "details": "Paracetamol 500 mg, Amoxicillin 500 mg",
+      "source": "pharmacy",
+      "sourceId": "RX-440958F9",
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "status": "Approved",
+      "createdAt": "2026-11-02T10:20:52.945Z",
+      "updatedAt": "2026-11-02T10:24:06.710Z"
+    },
+    "082684a6-3350-476e-b247-109c60b9beea": {
+      "id": "082684a6-3350-476e-b247-109c60b9beea",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Laboratory result LAB-24234CF3",
+      "details": "X-ray chest: Completed result",
+      "source": "lab",
+      "sourceId": "LAB-24234CF3",
+      "resultFile": null,
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "status": "Rejected",
+      "createdAt": "2026-11-02T10:26:10.843Z",
+      "updatedAt": "2026-11-02T10:28:29.292Z"
+    },
+    "69bc9ed2-e91c-4abb-a73b-fceb0453d6b0": {
+      "id": "69bc9ed2-e91c-4abb-a73b-fceb0453d6b0",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Laboratory result LAB-AA36CA03",
+      "details": "X-ray chest: Pending result",
+      "source": "lab",
+      "sourceId": "LAB-AA36CA03",
+      "resultFile": null,
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "status": "Rejected",
+      "createdAt": "2026-11-02T10:27:23.505Z",
+      "updatedAt": "2026-11-02T10:28:32.782Z"
+    },
+    "01644db2-fb6b-4351-ac57-16ffd1f44f2c": {
+      "id": "01644db2-fb6b-4351-ac57-16ffd1f44f2c",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Laboratory result LAB-B0D18BED",
+      "details": "X-ray chest: Completed result",
+      "source": "lab",
+      "sourceId": "LAB-B0D18BED",
+      "resultFile": null,
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "status": "Rejected",
+      "createdAt": "2026-11-02T10:28:56.905Z",
+      "updatedAt": "2026-11-02T10:36:40.496Z"
+    },
+    "f36e273b-5fa7-4ee9-bb9b-d38a04411575": {
+      "id": "f36e273b-5fa7-4ee9-bb9b-d38a04411575",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "title": "Laboratory result LAB-B89C0ABE",
+      "details": "X-ray chest: Pending result",
+      "source": "lab",
+      "sourceId": "LAB-B89C0ABE",
+      "resultFile": {
+        "fileName": "xray.jpg",
+        "contentType": "image/jpeg",
+        "size": 66280,
+        "storageName": "LAB-B89C0ABE-f5716b57-3af2-4863-9ac0-af2ab683b0a7-xray.jpg",
+        "url": "/api/hms/orders/LAB-B89C0ABE/result-file"
+      },
+      "doctorWallet": "0x3f3ce4f1d058aaeb74efe7fc1326e6aa1f3059a1",
+      "doctorName": "Dr Mohanlal",
+      "status": "Approved",
+      "createdAt": "2026-11-02T10:35:43.717Z",
+      "updatedAt": "2026-11-02T10:37:17.240Z"
+    }
+  },
+  "audit": [
+    {
+      "type": "patient_registered",
+      "patientMrn": "MRN-11543884",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "hospitalAddress": "0x0b431a0e7bc58dfb0c89987dd2ff448e47311970",
+      "timestamp": "2026-11-02T09:25:43.887Z"
+    },
+    {
+      "type": "patient_connection_approved",
+      "patientMrn": "MRN-11543884",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "hospitalAddress": "0x0b431a0e7bc58dfb0c89987dd2ff448e47311970",
+      "timestamp": "2026-11-02T09:45:08.988Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "LAB-9CCEA27B",
+      "orderType": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:00:12.765Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "RX-D4A6C0D7",
+      "orderType": "pharmacy",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:00:22.250Z"
+    },
+    {
+      "type": "patient_copy_approved",
+      "copyId": "ba055b17-3ef1-4536-9506-ed51c624187e",
+      "timestamp": "2026-11-02T10:00:55.532Z"
+    },
+    {
+      "type": "patient_copy_approved",
+      "copyId": "ffdd1d12-3577-4dec-a191-3b2d7cf5eedb",
+      "timestamp": "2026-11-02T10:01:23.463Z"
+    },
+    {
+      "type": "order_updated",
+      "orderId": "RX-D4A6C0D7",
+      "status": "Completed",
+      "timestamp": "2026-11-02T10:11:03.126Z"
+    },
+    {
+      "type": "order_updated",
+      "orderId": "LAB-9CCEA27B",
+      "status": "Completed",
+      "timestamp": "2026-11-02T10:11:28.247Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "RX-440958F9",
+      "orderType": "pharmacy",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:20:52.935Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "LAB-24234CF3",
+      "orderType": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:20:59.190Z"
+    },
+    {
+      "type": "patient_copy_approved",
+      "copyId": "8ce5b573-5376-4419-8e2e-f90b506e7657",
+      "timestamp": "2026-11-02T10:24:06.710Z"
+    },
+    {
+      "type": "order_updated",
+      "orderId": "LAB-24234CF3",
+      "status": "Completed",
+      "timestamp": "2026-11-02T10:26:10.842Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "LAB-AA36CA03",
+      "orderType": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:27:14.308Z"
+    },
+    {
+      "type": "order_updated",
+      "orderId": "LAB-AA36CA03",
+      "status": "Completed",
+      "timestamp": "2026-11-02T10:27:23.504Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "LAB-B0D18BED",
+      "orderType": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:27:58.756Z"
+    },
+    {
+      "type": "order_updated",
+      "orderId": "LAB-B0D18BED",
+      "status": "Completed",
+      "timestamp": "2026-11-02T10:28:56.905Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "LAB-3C1F16C5",
+      "orderType": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:33:43.444Z"
+    },
+    {
+      "type": "order_created",
+      "orderId": "LAB-B89C0ABE",
+      "orderType": "lab",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "timestamp": "2026-11-02T10:35:28.128Z"
+    },
+    {
+      "type": "order_updated",
+      "orderId": "LAB-B89C0ABE",
+      "status": "Completed",
+      "timestamp": "2026-11-02T10:35:43.716Z"
+    },
+    {
+      "type": "patient_copy_approved",
+      "copyId": "f36e273b-5fa7-4ee9-bb9b-d38a04411575",
+      "timestamp": "2026-11-02T10:37:17.240Z"
+    },
+    {
+      "type": "patient_connection_approved",
+      "patientMrn": "MRN-11543884",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "hospitalAddress": "0x0b431a0e7bc58dfb0c89987dd2ff448e47311970",
+      "timestamp": "2026-11-02T10:41:46.519Z"
+    },
+    {
+      "type": "patient_connection_approved",
+      "patientMrn": "MRN-11543884",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "hospitalAddress": "0x0b431a0e7bc58dfb0c89987dd2ff448e47311970",
+      "timestamp": "2026-11-02T10:45:52.759Z"
+    },
+    {
+      "type": "patient_connection_revoked",
+      "patientMrn": "MRN-11543884",
+      "patientAddress": "0x9A1c3779083A4DD0bC436F0e18f5cB06c2c91146",
+      "hospitalAddress": "0x0b431a0e7bc58dfb0c89987dd2ff448e47311970",
+      "timestamp": "2026-11-02T10:48:08.028Z"
+    }
+  ]
+}
