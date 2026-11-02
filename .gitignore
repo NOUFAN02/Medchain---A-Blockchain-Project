@@ -13,3 +13,5 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+.medchain-hms-store.json
+.medchain-hms-results/
