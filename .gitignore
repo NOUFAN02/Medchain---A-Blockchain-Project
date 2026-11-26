@@ -13,5 +13,10 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# MedChain runtime data and build tooling
 .medchain-hms-store.json
+.medchain-hms-store.json.*
 .medchain-hms-results/
+.medchain-hms-key
+.hardhat/

@@ -25,3 +25,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# MedChain runtime data and build tooling
+.medchain-hms-store.json
+.medchain-hms-store.json.*
+.medchain-hms-results/
+.medchain-hms-key
+.hardhat/

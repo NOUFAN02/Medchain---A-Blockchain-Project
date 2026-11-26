@@ -1,118 +1,137 @@
-# MedChain HMS
+# MedChain
 
-MedChain HMS is a proof-of-concept hospital information system and patient-controlled health-record platform. It combines a React-based Hospital Information System, a separate patient and provider DApp, browser-side encryption, IPFS storage through Pinata, and an Ethereum Sepolia smart contract.
+MedChain is a proof-of-concept health-records platform that combines a hospital information system with patient-controlled, encrypted records on Ethereum Sepolia. It is a single web app: everyone uses one sign-in page and is redirected to the workspace for their role.
 
+| Who | Signs in with | Lands on |
+|---|---|---|
+| Patient | MetaMask wallet | `/patient`: encrypted records, hospital connections, sharing, audit trail |
+| Doctor | MetaMask wallet registered by a hospital | `/doctor`: assigned patients, shared records, lab and pharmacy orders |
+| Hospital administrator | MetaMask wallet of an approved hospital | `/hospital`: doctors, staff accounts, admissions, patient connections, settings |
+| Admission, laboratory, pharmacy staff | Username and password created by the hospital | `/admission`, `/lab`, `/pharmacy` |
+| Platform owner | The wallet that deployed the contract | `/owner`: approve or reject hospital registrations |
+| New hospital | MetaMask wallet | `/hospital/register`: request registration, then wait for approval |
 
-## Highlights
+Roles for wallets are read from the contract at sign-in, so nobody picks their own role. A wallet with several roles (for example a doctor who is also a patient) chooses a workspace after signing in.
 
-- Department-based HMS landing page
-- Admission and patient registration workflow
-- Doctor accounts with wallet-linked authentication
-- 24-hour hospital connection requests
-- Patient approval and cancellation of hospital connections
-- Doctor prescription and laboratory-order workflows
-- Laboratory result-file uploads for images, PDF, DICOM, and binary formats
-- Pharmacy prescription processing and dispensing status
-- Patient copies of prescriptions and laboratory results
-- Patient approval before selected copies are added to the blockchain workflow
-- CID-scoped, file-specific record sharing with doctors
-- Browser-side AES encryption and doctor-specific ECDH key wrapping
-- On-chain access grants, expiry, revocation, and audit events
-- Professional responsive UI for desktop and mobile
+## Screenshots
 
-## System Overview
+| Patient portal | Patient dashboard |
+|---|---|
+| ![Patient portal welcome screen](health-dapp/screenshots/patient-portal.png) | ![Patient dashboard with encrypted record upload](health-dapp/screenshots/patient-dashboard.png) |
+
+| Hospital departments | Patient registration |
+|---|---|
+| ![Hospital department selection](health-dapp/screenshots/hms-departments.png) | ![Hospital patient registration form](health-dapp/screenshots/patient-registration.png) |
+
+## System overview
 
 ```text
-┌───────────────────────────┐       ┌────────────────────────────┐
-│ MedChain Patient DApp    │       │ MedChain Hospital HIS      │
-│ React + Vite             │       │ React + Vite               │
-│ Port 5174                │       │ Port 5173                  │
-└─────────────┬─────────────┘       └──────────────┬─────────────┘
-              │                                   │
-              └───────────────┬───────────────────┘
-                              │ HTTP / JSON
-                              ▼
-               ┌──────────────────────────────┐
-               │ Shared Node API             │
-               │ Port 3000                   │
-               │ HMS state, auth, orders,    │
-               │ uploads, patient copies     │
-               └──────────────┬───────────────┘
-                              │
-             ┌────────────────┼────────────────┐
-             ▼                                 ▼
-      Ethereum Sepolia                  Pinata / IPFS
-      MedChain.sol                      Encrypted files
+                    ┌──────────────────────────────────────────┐
+                    │ MedChain web app (React + Vite)          │
+ Browser ──────────►│ /login → role-based redirect             │
+                    │ patient · doctor · hospital · staff ·    │
+                    │ owner portals (separately loaded chunks) │
+                    └───────────────┬──────────────────────────┘
+                                    │ HTTPS/JSON + Bearer session token
+                                    ▼
+                    ┌──────────────────────────────────────────┐
+                    │ MedChain API (Node, server/)             │
+                    │ wallet + staff sign-in, role-scoped HMS, │
+                    │ encrypted lab files, IPFS upload proxy   │
+                    └──────┬───────────────────────┬───────────┘
+              reads roles &│connections            │ encrypted envelopes
+                           ▼                       ▼
+                Ethereum Sepolia            Pinata / IPFS
+                MedChain.sol
 ```
 
-The HIS is the operational interface for hospital staff. Admission registers patients, doctors are assigned during the connection workflow, and clinical departments manage orders and results. The patient DApp gives patients control over hospital connections and encrypted-record sharing.
+The contract is the source of truth for every permission: hospital approval, doctor membership, hospital–patient connections, and record grants. The API reads those values and never overrides them. Hospital operations data (registrations, appointments, orders, result files) lives on the API server and is scoped to the signed-in user's hospital and role.
 
-## Repository Structure
+## Repository structure
 
 ```text
 Blockchain/
 ├── README.md
-├── health-dapp/
-│   ├── contracts/
-│   │   └── MedChain.sol
-│   ├── scripts/
-│   │   └── deploy-contract.js
-│   ├── src/
-│   │   ├── App.jsx              # Patient/provider DApp
-│   │   ├── SecureViewer.jsx     # Protected record viewer
-│   │   ├── CenterNotification.jsx
-│   │   ├── fileCrypto.js        # Encryption and key-wrapping logic
-│   │   └── config.js
-│   ├── server.js                # HMS API, static server, and upload proxy
-│   ├── package.json
-│   └── .env.example
-└── medchain-HIS/
+└── health-dapp/                    # the whole platform
+    ├── .env.example                # copy to .env and fill in
+    ├── contracts/MedChain.sol      # smart contract
+    ├── hardhat.config.cjs          # compiler + local EVM for tests
+    ├── scripts/
+    │   ├── export-abi.js           # writes src/contract/MedChain.abi.json
+    │   └── deploy-contract.js      # deploys to Sepolia, updates .env
+    ├── server/
+    │   ├── index.js                # entry point
+    │   ├── app.js                  # HTTP routing, uploads, static files
+    │   ├── auth.js                 # wallet challenge, staff passwords, sessions
+    │   ├── chain.js                # read-only contract access + role resolution
+    │   ├── hms.js                  # hospital API (role-scoped)
+    │   ├── resultFiles.js          # AES-256-GCM encryption of lab files at rest
+    │   ├── store.js                # JSON store with atomic writes
+    │   └── share.js                # wallet-signed share sessions
     ├── src/
-    │   ├── App.jsx              # HIS navigation and wallet integration
-    │   ├── HMSModules.jsx       # Department workflows
-    │   └── config.js
-    ├── package.json
-    └── .env.example
+    │   ├── platform/               # sign-in, routing, owner + onboarding pages
+    │   ├── patient/                # patient portal and secure record viewer
+    │   ├── hospital/               # hospital, doctor and staff workspaces
+    │   ├── contract/MedChain.abi.json
+    │   ├── config.js
+    │   └── fileCrypto.js           # browser encryption and key wrapping
+    ├── public/                     # static images and icons
+    ├── screenshots/                # UI screenshots
+    └── test/
+        ├── server/api.test.js      # API authorization tests (fake chain)
+        └── contract/               # contract tests + API/contract integration
 ```
 
-## Core Workflows
+## Core workflows
 
-### Admission and Connections
+### Hospital onboarding
 
-1. Admission staff registers a patient with demographics and an Ethereum wallet address.
-2. The patient registration is available in the HMS connection section.
-3. Admission selects a registered doctor and sends a hospital/doctor connection request.
-4. The patient approves or cancels the request in the patient portal.
-5. Connection approval expires after 24 hours.
-6. Approved connections determine which assigned doctors can work with the patient's HMS data.
+1. A hospital administrator signs in with MetaMask, ticking **I'm registering a new hospital**.
+2. They submit the hospital name; `requestHospitalRegistration` records it on-chain as pending. Names are unique.
+3. The platform owner approves or rejects it in `/owner`.
+4. Once approved, the administrator's wallet opens `/hospital`.
 
-### Doctor Workspace
+### Staff and doctors
 
-1. The doctor signs in with the HMS-created username and password, then connects the matching MetaMask wallet.
-2. Approved and assigned patients appear in the doctor dashboard.
-3. The doctor can review patient-shared encrypted records and create clinical orders.
-4. Prescriptions are sent to Pharmacy.
-5. Laboratory tests and imaging requests are sent to Laboratory.
-6. Completed lab results become available to the doctor immediately and also create a patient-copy request.
+1. The administrator registers each doctor's wallet on-chain (`registerDoctor`). A doctor belongs to one hospital at a time; another hospital cannot overwrite them. Removing a doctor (`removeDoctor`) frees them to join elsewhere and immediately ends their sessions.
+2. The administrator creates username/password accounts for admission, laboratory and pharmacy staff in **Doctors & Staff**. Usernames are unique and cannot be overwritten. Removing an account signs that person out.
 
-### Laboratory and Pharmacy
+### Admission and connections
 
-The laboratory can attach an image, PDF, DICOM, or binary result file to a lab order. The result is delivered to the doctor without waiting for patient approval. A copy is also presented to the patient as an approval request before it enters the patient's blockchain workflow.
+1. Admission (or the administrator) registers a patient with demographics and their wallet address.
+2. A registered doctor is assigned to the patient.
+3. The administrator's wallet sends `requestConnection(patient)`. The request expires after 24 hours.
+4. The patient approves or declines it in the patient portal. An approval lasts 24 hours; the patient can revoke it at any time.
+5. While the connection is active, the assigned doctor sees the patient and can place orders. The API checks the connection on-chain for every order.
 
-The pharmacy receives the doctor's prescription or medicine list and can update its dispensing status. A copy goes to the patient for review and optional blockchain approval.
+### Doctor workspace
 
-### Patient-Controlled Sharing
+1. The doctor registers a browser encryption key once (`registerProviderPublicKey`). The workspace warns if this browser holds a different key from the one on-chain.
+2. Assigned patients with an active connection appear in the dashboard.
+3. Records the patient shared with the doctor's wallet open in a protected viewer.
+4. Prescriptions go to the pharmacy; lab and imaging requests go to the laboratory.
+
+### Laboratory and pharmacy
+
+The laboratory updates order status, writes a report and attaches an image, PDF or DICOM result file. Files are encrypted at rest on the API server and can be downloaded only by that hospital's lab staff and administrator, the ordering doctor, and the patient. Completing an order sends the result to the doctor and queues a copy for the patient.
+
+The pharmacy updates dispensing status. Every prescription also queues a copy for the patient.
+
+### Patient copies
+
+The patient reviews each copy. Approving one encrypts it in the browser (the actual result file when there is one), uploads it to IPFS, records it on-chain, and shares it with the ordering doctor for 30 days if that doctor has registered an encryption key.
+
+### Patient-controlled sharing
 
 1. The patient uploads an encrypted health record.
-2. The doctor registers an encryption public key on the deployed contract.
-3. The patient chooses specific records and a doctor.
-4. For every selected record, the patient wraps a fresh or existing file key with the doctor's public key.
-5. The contract records the doctor, CID, expiry, encrypted key bundle, and revocation state.
-6. Only the authorized doctor can retrieve and decrypt the corresponding record bundle while the grant remains valid.
+2. The patient chooses specific records and a doctor (or picks a doctor from an approved hospital).
+3. For each record, the browser wraps that file's key with the doctor's public key.
+4. The contract stores the doctor, CID, expiry (at most 30 days), encrypted key bundle, and revocation state.
+5. Only that doctor can retrieve and unwrap the bundle while the grant is valid.
 
 ## Patient Upload and Doctor-Record Encryption
 
-This section describes the actual cryptographic data path implemented by the patient DApp and smart contract.
+This section describes the cryptographic data path implemented by the patient portal and smart contract.
 
 ### What happens when a patient uploads a record
 
@@ -187,7 +206,7 @@ Doctor AES-GCM decrypts the encrypted IPFS record
 
 Doctor setup:
 
-1. The doctor opens the doctor workspace and registers an encryption public key.
+1. The doctor signs in and registers an encryption public key from the doctor workspace.
 2. The browser creates a P-256 ECDH key pair.
 3. The private key is stored locally in the browser's IndexedDB key database for the doctor wallet.
 4. The 65-byte uncompressed public key is registered in `MedChain.sol` by calling `registerProviderPublicKey`.
@@ -208,7 +227,7 @@ Patient sharing:
 
 Doctor access:
 
-1. The doctor supplies the patient wallet address in the doctor workspace.
+1. The doctor selects an assigned patient with an active hospital connection in the doctor workspace.
 2. The doctor frontend calls `checkRecordAccess(patient, doctor, cid)` for each candidate CID.
 3. The contract must confirm that the grant is unrevoked and unexpired.
 4. The doctor retrieves the matching key bundle with `getKeyBundle`.
@@ -231,7 +250,7 @@ Revocation is a server-and-blockchain access-control change, not evidence that p
 - **Blockchain layer:** Stores access metadata and encrypted key bundles, not the original file or plaintext key.
 - **IPFS layer:** Stores the encrypted file envelope, identified by CID.
 - **Browser:** Holds the password-unlocked file key and doctor private key only as implemented by the current demo.
-- **Pinata/Node server:** Handles encrypted file transport and HMS result delivery; it does not receive the original plaintext record from the patient upload.
+- **Pinata/Node server:** Handles encrypted file transport. It never receives the plaintext of a patient upload. Lab result files it stores are encrypted at rest and released only to authorized roles.
 
 ### Current limitations
 
@@ -242,381 +261,152 @@ Revocation is a server-and-blockchain access-control change, not evidence that p
 - IPFS unpinning and blockchain transaction deletion do not work as a general deletion mechanism.
 - Browser clipboard, screenshot, download, or compromised-device controls are not substitutes for managed endpoint security.
 
-## Technology Stack
+## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Frontends | React 19, Vite |
+| Frontend | React 19, Vite (one app, code-split per portal) |
 | Wallet integration | MetaMask, ethers.js v6 |
 | Blockchain | Solidity 0.8.24, Ethereum Sepolia |
+| Contract tooling | Hardhat 2 (compile, local EVM tests) |
 | Storage | Pinata SDK, IPFS |
-| Shared API | Node.js HTTP server |
-| Local HMS data | JSON file persistence |
+| API | Node.js `http` server |
+| Hospital data | JSON file with atomic writes; lab files AES-256-GCM encrypted at rest |
+| Authentication | Signed wallet challenges (EIP-191), scrypt staff passwords, server sessions |
 | File encryption | AES-256-GCM in the browser |
-| Doctor key exchange | P-256 ECDH-style key wrapping |
-| Styling | Custom responsive CSS with SVG icons |
+| Doctor key exchange | P-256 ECDH + HKDF-SHA256 key wrapping |
 
-## Deployed Smart Contract
+## Smart contract
 
 | Item | Value |
 |---|---|
-| Network | Ethereum Sepolia |
-| Chain ID | `11155111` |
-| Contract | `MedChain` |
-| Address | [`0x1e00fd0Aa083f1f0B2ED78a0f2abBBB33EdA987d`](https://sepolia.etherscan.io/address/0x1e00fd0Aa083f1f0B2ED78a0f2abBBB33EdA987d) |
-| Solidity source | `health-dapp/contracts/MedChain.sol` |
+| Network | Ethereum Sepolia (chain ID `11155111`) |
+| Source | `health-dapp/contracts/MedChain.sol` |
+| Address | Set by `npm run deploy:sepolia` in `VITE_CONTRACT_ADDRESS` |
 
-## UI Screenshots
-
-### Hospital departments
-
-![Hospital departments landing page](health-dapp/screenshots/hms-departments.png)
-
-### Patient wallet portal
-
-![Patient wallet portal and designation selection](health-dapp/screenshots/patient-portal.png)
-
-### Patient dashboard
-
-![Connected patient dashboard](health-dapp/screenshots/patient-dashboard.png)
-
-### Patient registration
-
-![Hospital patient registration and reception](health-dapp/screenshots/patient-registration.png)
+This version of the contract is not compatible with earlier deployments. Deploy it before running the platform.
 
 ## Prerequisites
 
-Install:
+- Node.js 22.12 or newer
+- MetaMask with Sepolia ETH for each wallet that sends transactions (deployer, hospital administrators, doctors, patients)
+- A Pinata account and JWT for IPFS uploads
+- Synthetic test data only
 
-- Node.js 22.12 or later
-- npm
-- MetaMask
-- Sepolia test ETH for contract and wallet transactions
-- A deployed `MedChain` contract from `health-dapp/contracts/MedChain.sol`
-- A Pinata account and JWT if encrypted uploads are enabled
+## Setup
 
-Recommended browser setup:
-
-1. Add the MetaMask extension.
-2. Enable the Sepolia test network.
-3. Fund throwaway demo wallets with Sepolia ETH.
-4. Use synthetic names, files, addresses, and medical data only.
-
-## Initial Setup
-
-### 1. Configure the patient DApp
-
-```powershell
-cd e:\Blockchain\health-dapp
+```bash
+cd health-dapp
 npm install
-Copy-Item .env.example .env
+cp .env.example .env      # then fill in the values
 ```
 
-Edit `health-dapp/.env`:
+| Variable | Used by | Purpose |
+|---|---|---|
+| `VITE_CONTRACT_ADDRESS` | browser and API | Deployed contract; written by the deploy script |
+| `VITE_PINATA_GATEWAY` | browser | Gateway for downloading encrypted envelopes |
+| `SEPOLIA_RPC_URL` | API, deploy | RPC endpoint the server reads the contract through |
+| `DEPLOYER_PRIVATE_KEY` | deploy | Funded key; this wallet becomes the platform owner |
+| `PINATA_JWT`, `PINATA_GATEWAY`, `UPLOADS_ENABLED` | API | IPFS uploads |
+| `RESULT_ENCRYPTION_KEY` | API | Optional 64-hex key for lab files; generated into `.medchain-hms-key` if unset |
+| `PORT`, `HOST` | API | Defaults `3000` and `127.0.0.1` |
+| `ALLOW_DEMO_RESET` | API | Lets an administrator wipe its own hospital's demo data from Settings |
 
-```dotenv
-VITE_CONTRACT_ADDRESS=0x1e00fd0Aa083f1f0B2ED78a0f2abBBB33EdA987d
-VITE_PINATA_GATEWAY=your-pinata-gateway-domain
+## Deploy the contract
 
-SEPOLIA_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com
-DEPLOYER_PRIVATE_KEY=your-funded-sepolia-private-key
-PINATA_JWT=your-pinata-jwt
-PINATA_GATEWAY=your-pinata-gateway-domain
-UPLOADS_ENABLED=true
-PORT=3000
-```
-
-Never commit `.env`. Values prefixed with `VITE_` are included in browser bundles and must be treated as public. Keep private keys and `PINATA_JWT` server-side only.
-
-### 2. Configure the HIS
-
-```powershell
-cd e:\Blockchain\medchain-HIS
-npm install
-Copy-Item .env.example .env
-```
-
-Configure the deployed contract address:
-
-```dotenv
-VITE_CONTRACT_ADDRESS=0xYourNewMedChainContractAddress
-VITE_API_URL=http://localhost:3000
-VITE_PATIENT_PORTAL_URL=http://localhost:5174
-```
-
-If local development ports are unchanged, the HIS and patient DApp can use their default API and patient-portal values.
-
-## Deploy the Smart Contract
-
-The contract source has no constructor arguments.
-
-### Option A: Remix IDE
-
-1. Open `health-dapp/contracts/MedChain.sol`.
-2. Compile using Solidity 0.8.24 or later.
-3. Select MetaMask / Injected Provider.
-4. Choose Sepolia.
-5. Deploy `MedChain.sol`.
-6. Copy the deployed address into both frontends' `.env` files.
-7. Restart Vite after changing either address.
-
-### Option B: Deployment Script
-
-From `health-dapp`:
-
-```powershell
+```bash
 npm run deploy:sepolia
 ```
 
-This requires a funded throwaway deployment wallet. Never commit the private key. The script updates the patient frontend contract configuration.
+This compiles the contract, exports the ABI, deploys it with `DEPLOYER_PRIVATE_KEY`, and writes `VITE_CONTRACT_ADDRESS` to `.env`. Restart the API and Vite afterwards.
 
-If the ABI and deployed bytecode differ, contract calls may return ABI-decoding errors. Deploy a new contract from the current source rather than trying to modify a previously deployed contract.
+## Running locally
 
-## Running Locally
+```bash
+# Terminal 1: API on http://127.0.0.1:3000
+npm run dev:server
 
-Start three processes in separate PowerShell terminals.
-
-### Terminal 1: Shared API
-
-```powershell
-cd e:\Blockchain\health-dapp
-npm start
-```
-
-API base: `http://localhost:3000`
-
-Health check:
-
-```powershell
-curl http://localhost:3000/api/health
-```
-
-### Terminal 2: Patient DApp
-
-```powershell
-cd e:\Blockchain\health-dapp
+# Terminal 2: web app on http://localhost:5173 (proxies /api to the API)
 npm run dev
 ```
 
-Open the URL printed by Vite, normally:
+Open http://localhost:5173. Typical first run:
 
-```text
-http://localhost:5174
-```
+1. Sign in with a new wallet and tick **I'm registering a new hospital**; submit a name.
+2. Sign out, sign in with the deployer wallet, and approve the hospital in `/owner`.
+3. Sign in with the hospital wallet; register a doctor wallet and create staff accounts.
+4. Register a patient, assign the doctor, and send the connection request.
+5. Sign in with the patient wallet and approve the hospital.
+6. Sign in with the doctor wallet, register the encryption key, and place orders.
 
-### Terminal 3: Hospital HIS
+Switching MetaMask accounts signs you out, so use one browser profile per wallet if you want several roles open at once.
 
-```powershell
-cd e:\Blockchain\medchain-HIS
-npm run dev
-```
+## Production build
 
-Open:
-
-```text
-http://localhost:5173
-```
-
-## Development Workflow
-
-### Build both frontends
-
-```powershell
-cd e:\Blockchain\health-dapp
-npm run lint
-npm test
-npm run build
-
-cd e:\Blockchain\medchain-HIS
-npm run lint
-npm run build
-```
-
-### Serve production assets and API
-
-Build the patient DApp first, then run its Node server:
-
-```powershell
-cd e:\Blockchain\health-dapp
+```bash
 npm run build
 npm start
 ```
 
-The Node server can serve `health-dapp/dist` and the `/api` routes. The HIS production build is separate and should be deployed with `VITE_API_URL` and `VITE_PATIENT_PORTAL_URL` supplied at build time.
+`npm start` serves `dist/` and the API from one process. `VITE_*` values are compiled into the build, so set them before building. Keep `PINATA_JWT`, `DEPLOYER_PRIVATE_KEY` and `RESULT_ENCRYPTION_KEY` on the server only. Put the API behind HTTPS before exposing it beyond localhost.
 
-## API Reference
+## Tests
 
-The following endpoints are the main project routes.
-
-### Health and Uploads
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | API status and upload availability |
-| POST | `/api/upload` | Upload a browser-encrypted file envelope |
-| POST | `/api/hms/orders/:orderId/result-file` | Upload an HMS laboratory result file |
-| GET | `/api/hms/orders/:orderId/result-file` | Retrieve a stored laboratory result file |
-
-### Doctors and Authentication
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/hms/doctor-accounts` | Create a doctor account |
-| POST | `/api/hms/doctor-login` | Authenticate a doctor |
-
-### Patients and Connections
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/hms/patients` | Register a patient |
-| GET | `/api/hms/patients` | List filtered HMS patients |
-| PATCH | `/api/hms/patients/status` | Approve, reject, or revoke connection state |
-| PATCH | `/api/hms/patients/:mrn` | Update a patient registration |
-
-### Clinical Orders and Copies
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/hms/orders` | Create prescription or laboratory order |
-| GET | `/api/hms/orders` | List orders |
-| PATCH | `/api/hms/orders/:orderId` | Update order status or result |
-| POST | `/api/hms/patient-copies` | Create a patient copy request |
-| GET | `/api/hms/patient-copies` | List patient copy requests |
-| PATCH | `/api/hms/patient-copies/:copyId` | Approve or reject a patient copy |
-| POST | `/api/hms/reset` | Reset HMS demo data |
-
-The `/api/share/*` endpoints provide short-lived temporary encrypted record-sharing sessions. Share sessions expire after a limited lifetime.
-
-## Local Persistence
-
-By default, the API persists demo HMS state in:
-
-```text
-health-dapp/.medchain-hms-store.json
+```bash
+npm test               # all suites
+npm run test:crypto    # browser encryption helpers
+npm run test:server    # API authorization rules (fake chain)
+npm run test:contract  # contract rules + API against the real contract on a local EVM
+npm run lint
 ```
 
-Laboratory result files are stored under:
+## API reference
 
-```text
-health-dapp/.medchain-hms-results/
-```
+Every `/api/hms/*` route needs `Authorization: Bearer <token>` and is scoped to the caller's hospital and role. Bodies are validated against a fixed field list; hospital, doctor and patient identities are taken from the session and the chain, never from the request.
 
-These generated files should not be committed unless explicitly required for a controlled sample dataset. The repository's `.gitignore` rules exclude dependencies, environment files, builds, logs, and local IDE files; verify before committing that no uploaded sample or persistent patient data has been added.
+| Method and path | Roles | Purpose |
+|---|---|---|
+| `POST /api/auth/challenge` | anyone | Get a single-use message to sign |
+| `POST /api/auth/wallet` | anyone | Exchange a signed challenge for a session |
+| `POST /api/auth/staff` | anyone | Staff username/password sign-in |
+| `GET /api/auth/me` · `POST /api/auth/role` · `/refresh` · `/logout` | signed in | Session info, switch role, re-read roles from chain, sign out |
+| `GET/POST /api/hms/staff`, `DELETE /api/hms/staff/:username` | hospital | Manage staff accounts |
+| `GET /api/hms/doctors` | hospital staff, doctor | Hospital's doctors, read from the chain |
+| `GET/POST /api/hms/patients`, `PATCH /api/hms/patients/:id` | hospital, admission (doctor: read own) | Registrations with on-chain connection state |
+| `GET/POST /api/hms/appointments` | hospital, admission (doctor: read own) | Appointments |
+| `GET /api/hms/orders` | hospital, doctor, lab, pharmacy | Orders visible to that role |
+| `POST /api/hms/orders` | doctor | New lab or pharmacy order (requires active connection) |
+| `PATCH /api/hms/orders/:id` | lab, pharmacy | Status and report for that department's orders |
+| `POST/GET /api/hms/orders/:id/result-file` | lab (upload); lab, hospital, ordering doctor, patient (download) | Encrypted lab result file |
+| `GET /api/hms/patient-copies`, `PATCH /api/hms/patient-copies/:id` | patient | Review own copies, once |
+| `GET /api/hms/export` | hospital | Export this hospital's HMS data |
+| `POST /api/hms/reset` | hospital | Delete this hospital's HMS data (only with `ALLOW_DEMO_RESET=true`, from localhost) |
+| `POST /api/upload` | wallet sessions | Upload an encrypted envelope to IPFS |
+| `GET /api/health` | anyone | Health check |
 
-## Connection and Record Lifetimes
+## Security notes
 
-- HMS connection requests and approved hospital connections expire after 24 hours.
-- Record-access grants are limited by the contract implementation and may be valid for up to 30 days.
-- Patient copy approvals are tracked in the HMS API and patient workflow.
-- Temporary browser-to-browser share sessions expire after their configured short lifetime.
-- Revocation blocks future contract key-bundle retrieval but cannot remove content that has already been viewed or saved externally.
-
-## Security and Privacy
-
-This repository implements several research-oriented privacy controls, but it must not be presented as production healthcare software.
-
-- Use synthetic patient and medical data only.
-- Patient files are encrypted in the browser before IPFS upload.
-- Wallet addresses, CIDs, timestamps, grant metadata, and smart-contract events may remain publicly observable.
-- IPFS and public blockchains are permanent storage systems; encryption is not deletion.
-- Doctor authentication in the HIS currently combines demo credentials with wallet identity and should not be treated as clinical-grade authentication.
-- UI role selection is a workflow designation, not cryptographic role authorization.
-- Local HMS state is not an authoritative medical database or audit system.
-- Browser key storage is not a production key-recovery solution.
-- The secure viewer restricts common browser actions but cannot guarantee protection against screenshots, external recording, modified clients, or compromised devices.
-- A wallet address does not establish the real-world identity or credentials of a patient, doctor, hospital, or lab.
-- Deploy behind HTTPS, authentication, authorization, secure secret management, database controls, and audited rate limiting before adapting any part of the system for real use.
-
-Do not enter real names, dates of birth, insurance details, diagnoses, medication histories, laboratory reports, or other sensitive health information.
+- Sessions last 8 hours and are re-checked against the chain on every request, so a deactivated hospital, removed doctor or deleted staff account loses access mid-session.
+- Sign-in attempts are rate limited per IP. Sign-in challenges expire after 5 minutes and work once.
+- Lab result files are encrypted with AES-256-GCM before they touch disk. Back up the result key; files cannot be recovered without it.
+- The API listens on `127.0.0.1` unless `HOST` is set.
+- IPFS content is public ciphertext. Never upload real health data to this demo.
 
 ## Troubleshooting
 
-### Contract ABI or address mismatch
-
-Symptoms include deferred ABI-decoding errors, missing function results, or calls reverting unexpectedly.
-
-1. Confirm the deployed contract is compiled from the current `contracts/MedChain.sol`.
-2. Update `VITE_CONTRACT_ADDRESS` in both frontends.
-3. Restart both Vite processes.
-4. Do not use old contracts as replacements for deployed source.
-
-### MetaMask shows the wrong network
-
-Switch to Sepolia Chain ID `11155111`, then reconnect the wallet.
-
-### Uploads are disabled
-
-Check:
-
-```text
-GET http://localhost:3000/api/health
-```
-
-The `uploadsEnabled` result should be `true`. Verify that `UPLOADS_ENABLED=true` and a real `PINATA_JWT` are active in the API process environment. Restart the API after changing values.
-
-### HIS and patient UI cannot communicate
-
-Confirm that:
-
-- The Node API is running on port 3000.
-- The HIS uses the same `VITE_API_URL` value.
-- The patient portal URL is correct.
-- Browser origin and CORS settings permit local development ports.
-
-### Doctor cannot see granted records
-
-Confirm:
-
-1. The doctor public key is registered on the contract.
-2. The patient granted access for the specific CID.
-3. The grant is not revoked or expired.
-4. HIS and patient DApp are using the same contract address.
-5. The correct patient and doctor wallets are selected.
-
-### Expired or cancelled connection remains visible
-
-Refresh the patient and HMS lists and confirm that the API connection status is synchronized. The patient UI also applies local cancellation fallback state while a contract response or deployed ABI may be inconsistent.
-
-## Production Checklist
-
-Before adapting the prototype beyond a demonstration:
-
-- Replace demo JSON/HMS storage with a secured database and migrations.
-- Add server-side identity, RBAC, session management, MFA, and audit controls.
-- Use a production blockchain RPC provider and governance-tested contracts.
-- Move secret and deployer-key management to a vault or CI secret store.
-- Add robust encryption-key backup, recovery, and rotation.
-- Pin and manage IPFS data with lifecycle and deletion policies.
-- Add full backups, disaster recovery, monitoring, and incident response.
-- Implement formal privacy, consent, and compliance controls.
-- Conduct threat modeling, security review, smart-contract audit, and penetration testing.
-- Add automated tests for cryptography, API routes, access-control rules, and clinical workflows.
-- Ensure all production UI copy and workflows comply with applicable healthcare regulations.
-
-## Testing Scope
-
-The patient DApp includes a Node test runner for file-cryptography behavior. Frontend production builds are available through:
-
-```powershell
-npm run build
-```
-
-For a credible research evaluation, also test:
-
-- Contract deployment and Sepolia transaction confirmation
-- Patient record creation
-- Hospital connection expiry and cancellation
-- File-specific access grant and revocation
-- Doctor key registration and record decryption
-- Laboratory upload, delivery, and patient copy approval
-- Prescription creation and pharmacy status updates
-- API persistence and reset behavior
-- Desktop and mobile UI rendering
+- **Sign-in returns 503:** `VITE_CONTRACT_ADDRESS` is missing or the RPC is unreachable. Deploy the contract and restart the API.
+- **"MetaMask is using 0x…":** switch MetaMask back to the signed-in wallet; the app refuses to send transactions from another account.
+- **A doctor sees no patients:** the patient must be assigned to that doctor and must have approved the hospital's request within the last 24 hours.
+- **A doctor cannot open shared records:** the doctor registered their key in a different browser. Re-register in this browser and ask the patient to share again.
+- **Uploads fail:** set a valid `PINATA_JWT` and `UPLOADS_ENABLED=true`, then restart the API.
 
 ## Limitations
 
-This project intentionally demonstrates selected enterprise patterns rather than implementing a complete clinical system. Current limitations include local demo persistence, UI-level doctor authentication, limited automated tests, temporary result-file storage, browser-held decryption keys, no clinical terminology standards, no production HL7/FHIR interoperability, and no regulatory certification.
+- The doctor's private key lives in browser IndexedDB; there is no hardware-backed key management or recovery.
+- Patients must remember record passwords; there is no recovery or escrow.
+- Hospital data is stored in a single JSON file, which suits a demo, not production load.
+- Browser-level screenshot and download protections in the record viewer are deterrents, not guarantees.
 
 ## Disclaimer
 
-All names, addresses, records, laboratory orders, prescriptions, and test files shown in demonstration workflows should be considered synthetic. Do not use this software for diagnosis, treatment, prescription decisions, emergency care, or real-world health-data processing.
+MedChain is an educational testnet demo. It is not a certified medical system. Use synthetic data only.
